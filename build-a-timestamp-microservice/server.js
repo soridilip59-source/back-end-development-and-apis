@@ -12,7 +12,32 @@ app.get("/", (_req, res) => {
 });
 
 // Do not change code above this line
+function handleTimestamp(req, res) {
+  let date;
 
+  if (req.params.date === undefined) {
+    date = new Date();
+  } else if (!isNaN(Number(req.params.date))) {
+    date = new Date(Number(req.params.date));
+  } else {
+    date = new Date(req.params.date);
+  }
+
+  if (isNaN(date.getTime())) {
+    return res.json({ error: "Invalid Date" });
+  }
+
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()
+  });
+}
+
+// Date provided
+app.get("/api/:date", handleTimestamp);
+
+// Date not provided
+app.get("/api", handleTimestamp);
 // Do not change code below this line
 
 const PORT = 8000;
